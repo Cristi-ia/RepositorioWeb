@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Etiquetas — Repositorio Académico{% endblock %}
+
+{% block contenido %}
+<h3 class="fw-semibold mb-4">Etiquetas</h3>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">Nueva etiqueta</h6>
+                <form method="POST" action="{{ url_for('nueva_etiqueta') }}" class="d-flex gap-2">
+                    <input type="text" name="nombre" class="form-control" placeholder="Ej: algoritmos" required maxlength="50">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for etiqueta in etiquetas %}
+                    <span class="badge bg-light text-dark border d-flex align-items-center gap-2 p-2">
+                        {{ etiqueta.nombre }}
+                        <span class="text-muted small">({{ etiqueta.total_usos }})</span>
+                        {% if session.nombre_rol == 'administrador' %}
+                        <form method="POST" action="{{ url_for('eliminar_etiqueta', id_etiqueta=etiqueta.id_etiqueta) }}"
+                              onsubmit="return confirm('¿Eliminar esta etiqueta?');" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-link text-danger p-0">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </span>
+                    {% else %}
+                    <p class="text-muted mb-0">Aún no hay etiquetas registradas.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Materias — Repositorio Académico{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h3 class="fw-semibold mb-0">Materias</h3>
+    {% if session.nombre_rol in ['administrador', 'docente'] %}
+    <a href="{{ url_for('nueva_materia') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Nueva materia
+    </a>
+    {% endif %}
+</div>
+
+<div class="row g-3">
+    {% for materia in materias %}
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h5 class="card-title fw-semibold">{{ materia.nombre }}</h5>
+                    <span class="badge bg-secondary align-self-start">{{ materia.codigo }}</span>
+                </div>
+                <p class="card-text text-muted small">{{ materia.descripcion or "Sin descripción." }}</p>
+                <p class="small text-muted mb-3">
+                    <i class="bi bi-file-earmark-text"></i> {{ materia.total_documentos }} documento(s)
+                </p>
+                {% if session.nombre_rol in ['administrador', 'docente'] %}
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('editar_materia', id_materia=materia.id_materia) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    {% if session.nombre_rol == 'administrador' %}
+                    <form method="POST" action="{{ url_for('eliminar_materia', id_materia=materia.id_materia) }}"
+                          onsubmit="return confirm('¿Eliminar esta materia?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i> Eliminar
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-muted">Aún no hay materias registradas.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

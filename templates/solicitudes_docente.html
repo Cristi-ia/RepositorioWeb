@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}Solicitudes de Docente — Repositorio Académico{% endblock %}
+
+{% block contenido %}
+<h3 class="fw-semibold mb-4">Solicitudes de Docente</h3>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Fecha de solicitud</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for solicitud in solicitudes %}
+                <tr>
+                    <td>{{ solicitud.nombre }}</td>
+                    <td>{{ solicitud.email }}</td>
+                    <td class="small text-muted">{{ solicitud.fecha_solicitud.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        {% if solicitud.estado == 'pendiente' %}
+                        <span class="badge bg-warning text-dark">Pendiente</span>
+                        {% elif solicitud.estado == 'aprobada' %}
+                        <span class="badge bg-success">Aprobada</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Rechazada</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if solicitud.estado == 'pendiente' %}
+                        <div class="d-flex justify-content-end gap-2">
+                            <form method="POST" action="{{ url_for('aprobar_solicitud_docente', id_solicitud=solicitud.id_solicitud) }}">
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="bi bi-check-lg"></i> Aprobar
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('rechazar_solicitud_docente', id_solicitud=solicitud.id_solicitud) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-x-lg"></i> Rechazar
+                                </button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <span class="text-muted small">
+                            Resuelta el {{ solicitud.fecha_resolucion.strftime('%d/%m/%Y') if solicitud.fecha_resolucion else '-' }}
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-muted text-center py-4">No hay solicitudes registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

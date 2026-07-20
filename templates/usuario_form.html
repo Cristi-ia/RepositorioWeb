@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar usuario' if usuario and usuario.id_usuario else 'Nuevo usuario' }} — Repositorio Académico{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h3 class="fw-semibold mb-4">
+            {{ 'Editar usuario' if usuario and usuario.id_usuario else 'Nuevo usuario' }}
+        </h3>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label">Nombre completo</label>
+                        <input type="text" name="nombre" class="form-control"
+                               value="{{ usuario.nombre if usuario else '' }}" required maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <input type="email" name="email" class="form-control"
+                               value="{{ usuario.email if usuario else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rol</label>
+                        <select name="id_rol" class="form-select" required
+                                {% if usuario and usuario.id_usuario == session.id_usuario %}disabled{% endif %}>
+                            {% for rol in roles %}
+                            <option value="{{ rol.id_rol }}"
+                                {% if usuario and usuario.id_rol == rol.id_rol %}selected{% endif %}>
+                                {{ rol.nombre_rol | capitalize }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if usuario and usuario.id_usuario == session.id_usuario %}
+                        <input type="hidden" name="id_rol" value="{{ usuario.id_rol }}">
+                        <div class="form-text">No puedes cambiar tu propio rol mientras estás autenticado.</div>
+                        {% endif %}
+                    </div>
+                    {% if usuario and usuario.id_usuario %}
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="activo" class="form-check-input" id="checkActivo"
+                               {% if usuario.activo %}checked{% endif %}
+                               {% if usuario.id_usuario == session.id_usuario %}disabled{% endif %}>
+                        <label class="form-check-label" for="checkActivo">Cuenta activa</label>
+                        {% if usuario.id_usuario == session.id_usuario %}
+                        <input type="hidden" name="activo" value="on">
+                        <div class="form-text">No puedes desactivar tu propia cuenta mientras estás autenticado.</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nueva contraseña (opcional)</label>
+                        <input type="password" name="password" class="form-control" minlength="6"
+                               placeholder="Dejar en blanco para no cambiarla">
+                    </div>
+                    {% else %}
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" name="password" class="form-control" required minlength="6">
+                    </div>
+                    {% endif %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="{{ url_for('listar_usuarios') }}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
